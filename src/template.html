@@ -79,7 +79,7 @@ textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;
 </style>
 <section id="home">
   <div class="top"><h1>句練 日文</h1><span class="sync" id="sync"><i></i>…</span></div>
-  <div class="warnbox hid" id="bkWarn"><span>超過 7 天沒備份。資料只存在這台手機，刪掉 app 就會消失。</span><button id="bkNow">備份</button></div>
+  <div class="warnbox hid" id="bkWarn"><span><span id="bkTxt"></span>資料只存在這台手機，刪掉 app 就會消失。</span><button id="bkNow">備份</button></div>
   <div class="today">
     <div class="nums">
       <div><b id="nDue">0</b><span>今天要複習</span></div>
@@ -261,7 +261,7 @@ function setSync(){
   const warn = n > 0 && (days === null || days >= BK_DAYS);
   el.className = 'sync' + (warn ? ' warn' : ' on');
   el.lastChild.textContent = !n ? '資料存在這台手機' : days === null ? '尚未備份' : days === 0 ? '今天已備份' : `${days} 天前備份`;
-  $('bkWarn').classList.toggle('hid', !warn);
+  $('bkWarn').classList.toggle('hid', !warn); $('bkTxt').textContent = days === null ? '還沒備份過。' : '超過 7 天沒備份。';
 }
 function markBackup(){ S.bk = Date.now(); saveLocal(); setSync(); }
 
