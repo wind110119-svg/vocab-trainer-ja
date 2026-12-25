@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>句練 日文</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="句練 日文">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<style>
+/* 版面沿用英文版（vocab-trainer）；主色改成紫色，避免兩個 app 搞混。日文用 lang=ja，漢字才會是日文字形 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121316);--card:light-dark(#ffffff,#1c1d22);--ink:light-dark(#1b1d22,#ecebe6);--mute:light-dark(#6b6d74,#9c9ea6);--line:light-dark(#e3e1da,#2c2e35);--acc:light-dark(#7a3a8c,#d5a3e4);--accbg:light-dark(#f5eaf8,#3a2342);--ok:light-dark(#18794e,#5fd39a);--okbg:light-dark(#e6f4ec,#173527);--bad:light-dark(#c4392b,#ff8a7a);--badbg:light-dark(#fcebe8,#3a1f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+button{font:inherit;color:inherit;cursor:pointer}
+:lang(ja){font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+rt{font-size:.5em;font-weight:400;color:var(--mute);user-select:none;-webkit-user-select:none}
+.fill rt{color:inherit}
+.nofuri .furi rt{display:none}
+.hid{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 18px}
+.top h1{font-size:28px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
+.sync{font-size:13px;color:var(--mute);white-space:nowrap}
+.sync i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mute);margin-right:6px;vertical-align:1px}
+.sync.on i{background:var(--ok)}
+.sync.warn{color:var(--bad)}.sync.warn i{background:var(--bad)}
+.warnbox{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--badbg);color:var(--bad);font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.warnbox button{border:0;background:var(--bad);color:var(--bg);border-radius:10px;min-height:40px;padding:0 14px;font-weight:600;white-space:nowrap}
+.upd{position:fixed;left:12px;right:12px;bottom:16px;max-width:536px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--acc);color:light-dark(#fff,#0d1020);font-size:15px;z-index:5}
+.upd button{border:0;background:light-dark(#fff,#0d1020);color:var(--acc);border-radius:10px;min-height:40px;padding:0 14px;font-weight:600}
+.today{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.nums b{display:block;font-size:30px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.nums span{font-size:13px;color:var(--mute)}
+.big{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:600;font-size:17px}
+:root .big{color:light-dark(#fff,#0d1020)}
+.alt{display:flex;gap:8px;margin-top:10px}
+.ghost{flex:1;min-height:44px;border:1px solid var(--line);background:transparent;border-radius:12px;font-size:15px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+h2{font-size:15px;font-weight:600;margin:28px 0 10px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:3px 9px;border:1px solid var(--line);background:var(--card);border-radius:999px;font-size:15px;display:flex;align-items:center;gap:5px}
+.chip small{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.8}
+.grp{border-top:1px solid var(--line)}
+.grp:last-child{border-bottom:1px solid var(--line)}
+.grp .gh{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;font-size:16px;font-weight:600;text-align:left}
+.gh small{margin-left:auto;font-size:13px;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+.gh small.on{color:var(--acc)}
+.gh i{font-style:normal;color:var(--mute);width:1em;text-align:center}
+.grp .chips{padding:0 0 12px}
+.chip.soon{opacity:.5;border-style:dashed}
+details.set{margin-top:28px;border-top:1px solid var(--line);padding-top:6px}
+details.set summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--mute);cursor:pointer;list-style:none}
+details.set summary::after{content:"＋";margin-left:auto}
+details.set[open] summary::after{content:"－"}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row label{font-size:15px}
+select,input[type=range]{font:inherit;font-size:16px;max-width:60%}
+select{min-height:40px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.flag{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.flag p{margin:0;flex:1}
+.x{border:0;background:none;min-width:36px;min-height:36px;color:var(--mute);font-size:18px}
+</style>
+<section id="home">
+  <div class="top"><h1>句練 日文</h1><span class="sync" id="sync"><i></i>…</span></div>
+  <div class="warnbox hid" id="bkWarn"><span>超過 7 天沒備份。資料只存在這台手機，刪掉 app 就會消失。</span><button id="bkNow">備份</button></div>
+  <div class="today">
+    <div class="nums">
+      <div><b id="nDue">0</b><span>今天要複習</span></div>
+      <div><b id="nNew">0</b><span>今天可學新字</span></div>
+      <div><b id="nAll">0</b><span>已學／熟練<sup>*</sup></span></div>
+    </div>
+    <button class="big" id="start">開始練習</button>
+    <div class="alt hid" id="more">
+      <button class="ghost" id="ahead">提前複習</button>
+      <button class="ghost" id="plus">再學 5 個新字</button>
+    </div>
+    <p class="note" id="today"></p>
+    <p class="note" id="hint"></p>
+    <p class="note">複習包含所有主題學過的字；下面勾選的主題只決定新字從哪裡來。* 已學、熟練是全部主題合計，熟練＝複習間隔已拉長到 21 天以上。一天從凌晨 4 點起算。</p>
+  </div>
+
+  <h2>主題（可多選）</h2>
+  <div id="tags"></div>
+  <h2>新字級數（N5 最簡單，會先出）</h2>
+  <div class="chips" id="lvs"></div>
+
+  <details class="set">
+    <summary>設定</summary>
+    <div class="row"><label for="per">每次題數</label><select id="per"><option>10</option><option>20</option><option>30</option><option>40</option></select></div>
+    <div class="row"><label for="nw">每天新字上限</label><select id="nw"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select></div>
+    <div class="row"><label for="voice">朗讀語音</label><select id="voice"></select></div>
+    <div class="row"><label for="rate">語速 <span id="rateV"></span></label><input type="range" id="rate" min="0.5" max="1.2" step="0.05"></div>
+    <div class="row"><label for="auto">答對後自動朗讀整句</label><input type="checkbox" id="auto"></div>
+    <div class="row"><label for="furi">漢字標假名</label><input type="checkbox" id="furi"></div>
+    <div class="row"><label>試聽</label><button class="ghost" style="flex:0 0 auto;padding:0 16px" id="test" lang="ja">おすすめは何ですか。</button></div>
+    <p class="note">iPhone 建議到「設定 → 輔助使用 → 朗讀內容 → 聲音 → 日文」下載「增強音質」語音，聽起來自然很多。</p>
+  </details>
+  <details class="set">
+    <summary>標記的題目 <span id="fcount" style="margin-left:6px"></span></summary>
+    <div id="flags"></div>
+    <p class="note">練習時覺得題目有錯就按「標記」。按下面的按鈕複製清單，傳給製作的人修正。</p>
+    <button class="ghost" style="width:100%;margin-top:8px" id="copyFlags">複製標記清單</button>
+  </details>
+  <details class="set">
+    <summary>備份與還原</summary>
+    <p class="note">學習紀錄只存在這台手機。刪掉主畫面圖示會連資料一起刪除，請定期備份：「分享備份檔」可以存到「檔案」或傳給自己；還原時把備份內容貼進下面再按「還原」。</p>
+    <button class="ghost" style="width:100%;margin-bottom:8px" id="shareBk">分享備份檔</button>
+    <textarea id="bak" placeholder="按「產生備份」，或貼上備份內容後按「還原」"></textarea>
+    <div class="alt"><button class="ghost" id="mk">產生備份並複製</button><button class="ghost" id="rs">還原</button></div>
+    <button class="ghost" style="width:100%;margin-top:8px" id="copyLog">複製答題紀錄（近 60 天）</button>
+    <p class="note">要請人分析學習狀況時，按這個按鈕，再把內容傳給製作的人。</p>
+  </details>
+  <p class="note" style="margin-top:24px">版本 <span id="ver"></span></p>
+</section>
+
+<style>
+.qbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.prog{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.qn{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:13px;color:var(--mute)}
+.badge{padding:2px 8px;border-radius:6px;background:var(--accbg);color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px 18px}
+.sent{font-size:clamp(21px,5.6vw,25px);line-height:2;margin:0;line-break:strict}
+.blank{display:inline-block;width:3.6em;border-bottom:2px solid var(--ink);margin:0 .1em;transform:translateY(-.2em)}
+.fill{color:var(--acc);font-weight:600}
+.zh{margin:12px 0 0;color:var(--mute);font-size:16px}
+.cardf{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:4px}
+.cardf>span{white-space:nowrap}
+.say{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:14px}
+.say svg{width:18px;height:18px}
+.link{border:0;background:none;color:var(--mute);font-size:14px;min-height:44px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{display:block;width:100%;text-align:left;padding:14px 18px;min-height:64px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);transition:border-color .15s,background .15s}
+.opt b{font-size:21px;font-weight:600}
+.opt span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.opt span strong{font-weight:700;color:var(--ink)}
+.opt span i{font-style:normal;font-size:17px;color:var(--ink);margin-right:.6em}
+.opt.ok span i{color:inherit}
+.opt.ok span strong{color:inherit}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok b,.opt.ok span{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad b{color:var(--bad)}
+.next{margin-top:16px}
+.toast{position:fixed;width:max-content;max-width:92vw;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<section id="quiz" class="hid">
+  <div class="qbar"><button class="x" id="quit" aria-label="結束">✕</button><div class="prog"><i id="pbar"></i></div><span class="qn" id="qn"></span></div>
+  <div class="meta" id="meta"></div>
+  <div class="card">
+    <p class="sent furi" id="sent" lang="ja"></p>
+    <p class="zh hid" id="zh"></p>
+    <div class="cardf">
+      <button class="say" id="say"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>朗讀</button>
+      <span><button class="link" id="hintB">看中文</button><button class="link hid" id="know">我已經會了</button><button class="link hid" id="flagB">標記</button></span>
+    </div>
+  </div>
+  <div class="opts" id="opts"></div>
+  <button class="big next hid" id="next">下一題</button>
+</section>
+
+<style>
+.sum h1{font-size:30px;margin:8px 0 4px}
+.sum .nums{margin:18px 0}
+.wl{list-style:none;padding:0;margin:0 0 20px}
+.wl li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl li b{font-weight:600}
+.wl li b small{font-weight:400;font-size:13px;color:var(--mute);margin-left:.5em}
+.wl li span{color:var(--mute);font-size:14px;text-align:right}
+.wl li.miss b{color:var(--bad)}
+</style>
+<section id="sum" class="sum hid">
+  <h1>練習完成</h1>
+  <p class="note" id="sumNote"></p>
+  <div class="nums">
+    <div><b id="sOk">0</b><span>第一次點就答對</span></div>
+    <div><b id="sNew">0</b><span>新學的字</span></div>
+    <div><b id="sRev">0</b><span>複習的字</span></div>
+  </div>
+  <ul class="wl" id="sumList"></ul>
+  <button class="big" id="back">回首頁</button>
+</section>
+<div class="toast" id="toast"></div>
+<div class="upd hid" id="upd"><span>有新版本</span><button id="updGo">更新</button></div>
+</div>
+
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const BUILD = '/*BUILD*/';
+const GL = D.gloss;
+const WORDS = D.words;
+const BYID = Object.fromEntries(WORDS.map(w => [w.id, w]));
+const TAGN = Object.fromEntries(D.tags.map(t => [t.k, t.n]));
+const LVS = [5,4,3,2,1];   // JLPT N5–N1
+const DAY = 864e5, KEY = 'kuren-ja-v1';
+const $ = id => document.getElementById(id);
+// 題庫的 漢字《かな》：畫面顯示成標音，朗讀用漢字（《*かな》表示容易念錯，朗讀改用假名）
+const RUBY = /([一-龯々〆]+)《(\*?)(.+?)》/g;
+const rb = s => esc(s).replace(RUBY, '<ruby>$1<rt>$3</rt></ruby>');
+const say = s => s.replace(RUBY, (m, k, x, r) => x ? r : k);
+const plain = s => s.replace(RUBY, '$1');
+const yomi = w => GL[w][0].r;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 一天從凌晨 4 點起算，半夜練習不會讓「明天」的字立刻到期
+const H4 = 4 * 36e5;
+const today0 = () => { const d = new Date(Date.now() - H4); d.setHours(0,0,0,0); return d.getTime() + H4; };
+const dstr = () => { const d = new Date(Date.now() - H4); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+
+let S = {p:{}, cfg:{tags:['food','leave'], lv:LVS.slice(), per:20, nw:10, voice:'', rate:0.8, auto:true, furi:true}, day:{d:'',n:0,x:0}, flags:[], t:0};
+try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.p) S = {...S, ...j, cfg:{...S.cfg, ...j.cfg}}; } catch (e) {}
+// 今日計數：n 新學字數、x 額外新字額度、r 練習輪數、q 作答題數（一天從凌晨 4 點起算）
+function fixDay(){ if (S.day.d !== dstr()) S.day = {d:dstr(), n:0, x:0, r:0, q:0}; }
+fixDay();
+
+/* ---------- storage: 只存在這台裝置 ----------
+   localStorage：
+   kuren-ja-v1    進度 p、設定 cfg、今日計數 day、標記 flags、上次備份 bk
+   kuren-ja-logs  逐題詳細紀錄，保留 60 天
+   kuren-ja-hist  精簡複習紀錄，長期保留 */
+const VER = 1, LOGKEY = 'kuren-ja-logs', HISTKEY = 'kuren-ja-hist', KEEP = 60 * DAY, BK_DAYS = 7;
+// 卡片改名對照：[新 id, 句子往後移幾句]。拆成多義的字自動對到第一張；合併的卡寫在 OLD 裡
+const OLD = {};
+for (const w of WORDS) if (w.sn === 1) OLD[w.id.replace(/-1$/, '')] = [w.id, 0];
+const newer = (a, b) => !b || (a.t||0) > (b.t||0) ? a : b;
+function migrate(p){ for (const k in p) if (OLD[k] && !BYID[k]) { const n = OLD[k][0]; p[n] = newer(p[k], p[n]); delete p[k]; } }
+const migrateFlags = L => (L || []).map(f => OLD[f.w] && !BYID[f.w] ? {...f, w:OLD[f.w][0], s:f.s + OLD[f.w][1]} : f).filter(f => BYID[f.w]);
+migrate(S.p);
+S.flags = migrateFlags(S.flags);
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('儲存失敗：手機空間不足？'); } }
+function putWord(id){ S.p[id].t = Date.now(); saveLocal(); }
+function putCfg(){ S.t = Date.now(); saveLocal(); }
+function readJ(k){ try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } }
+function writeJ(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function upsert(k, rec, keep){ const L = readJ(k).filter(x => x.sid !== rec.sid && (!keep || x.start > Date.now() - keep)); L.push(rec); writeJ(k, L); }
+// 右上角顯示備份狀態；超過 7 天沒備份就提醒
+function setSync(){
+  const el = $('sync'), n = Object.keys(S.p).length;
+  const days = S.bk ? Math.floor((Date.now() - S.bk) / DAY) : null;
+  const warn = n > 0 && (days === null || days >= BK_DAYS);
+  el.className = 'sync' + (warn ? ' warn' : ' on');
+  el.lastChild.textContent = !n ? '資料存在這台手機' : days === null ? '尚未備份' : days === 0 ? '今天已備份' : `${days} 天前備份`;
+  $('bkWarn').classList.toggle('hid', !warn);
+}
+function markBackup(){ S.bk = Date.now(); saveLocal(); setSync(); }
+
+/* ---------- speech ---------- */
+const syn = window.speechSynthesis;
+let voices = [];
+function loadVoices(){
+  if (!syn) return;
+  voices = syn.getVoices().filter(v => /^ja/i.test(v.lang));
+  const sel = $('voice');
+  sel.innerHTML = voices.map((v, i) => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('') || '<option value="">系統預設</option>';
+  if (!S.cfg.voice) { const pick = voices.find(v => /(premium|enhanced|增強|优化|高品質|拡張)/i.test(v.name)) || voices.find(v => /(kyoko|o-?ren|otoya|hattori)/i.test(v.name)) || voices[0]; if (pick) S.cfg.voice = pick.name; }
+  sel.value = S.cfg.voice;
+}
+if (syn) { loadVoices(); syn.addEventListener && syn.addEventListener('voiceschanged', loadVoices); }
+function speak(parts, cancel = true){
+  if (!syn) return;
+  try {
+    if (cancel) syn.cancel();
+    const v = voices.find(x => x.name === S.cfg.voice);
+    for (const t of [].concat(parts)) {
+      if (!t.trim()) continue;
+      const u = new SpeechSynthesisUtterance(t);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'ja-JP';
+      u.rate = S.cfg.rate; syn.speak(u);
+    }
+  } catch (e) {}
+}
+
+/* ---------- scheduling ---------- */
+const pool = () => WORDS.filter(w => w.t.some(t => S.cfg.tags.includes(t)));
+// 複習不分主題：學過的字到期就出現。勾選的主題只決定新字從哪裡來。
+const learnedAll = () => WORDS.filter(w => S.p[w.id]);
+const dueList = () => { const now = Date.now(); return learnedAll().filter(w => S.p[w.id].d <= now).sort((a, b) => S.p[a.id].d - S.p[b.id].d); };
+const newList = () => pool().filter(w => !S.p[w.id] && S.cfg.lv.includes(w.lv)).sort((a, b) => b.lv - a.lv || a.o - b.o);
+const newAllow = () => Math.max(0, S.cfg.nw + S.day.x - S.day.n);
+function grade(st, ok){
+  if (ok) {
+    st.s++; st.i = st.s <= 1 ? 1 : st.s === 2 ? 3 : Math.round(st.i * st.e * (0.95 + Math.random() * 0.1));
+    st.e = Math.min(3, st.e + 0.05); st.d = today0() + st.i * DAY;
+  } else {
+    st.l++; st.e = Math.max(1.3, st.e - 0.2); st.s = 0; st.i = 0; st.d = Date.now();
+  }
+}
+
+/* ---------- home ---------- */
+const GROUPS = [...new Set(D.tags.map(t => t.g))];
+const openGroups = () => S.cfg.open || GROUPS.filter(g => D.tags.some(t => t.g === g && S.cfg.tags.includes(t.k)));
+function renderHome(){
+  fixDay();
+  const p = pool(), dl = dueList(), due = dl.length, nl = newList().length, all = learnedAll();
+  const learned = p.filter(w => S.p[w.id]).length, mature = all.filter(w => S.p[w.id].i >= 21).length;
+  $('nDue').textContent = due;
+  $('nNew').textContent = Math.min(newAllow(), nl);
+  $('nAll').textContent = all.length + '／' + mature;
+  const dy = S.day; $('today').textContent = dy.q ? `今天：練了 ${dy.r || 0} 輪、${dy.q} 題，新學 ${dy.n} 字。` : '';
+  $('today').classList.toggle('hid', !dy.q);
+  const empty = !due && !Math.min(newAllow(), nl);
+  $('start').classList.toggle('hid', empty);
+  $('more').classList.toggle('hid', !(empty && (all.length || nl)));
+  $('ahead').disabled = !all.length; $('plus').disabled = !nl;
+  // 到期的字依主題（每張卡的第一個主題）分布
+  const by = {}; for (const w of dl) by[w.t[0]] = (by[w.t[0]] || 0) + 1;
+  const dueTxt = due ? '要複習：' + Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${TAGN[k]} ${n}`).join('、') + '。' : '';
+  const poolTxt = !S.cfg.tags.length ? '勾選主題可以學新字。'
+    : !nl ? (p.length - learned ? `所選主題在所選級數內的字都學過了（還有 ${p.length - learned} 字不在所選級數內）。` : '所選主題的字都學過了。')
+    : `所選主題共 ${p.length} 字，已學 ${learned}，未學 ${p.length - learned}` + (p.length - learned - nl ? `（其中 ${p.length - learned - nl} 字不在所選級數內）。` : '。');
+  $('hint').textContent = (empty && all.length && !due ? '今天的進度完成了。可以提前複習，或多學幾個新字。' : dueTxt) + poolTxt;
+  // 有題庫的主題可以選；還沒做的顯示「製作中」。分類可以收合，沒設定過時只展開有勾選主題的分類
+  const chip = t => { const ws = WORDS.filter(w => w.t.includes(t.k)); const n = ws.filter(w => S.p[w.id]).length;
+    return ws.length ? `<button class="chip" data-t="${t.k}" aria-pressed="${S.cfg.tags.includes(t.k)}">${esc(t.n)}<small>${n}/${ws.length}</small></button>`
+      : `<span class="chip soon">${esc(t.n)}<small>製作中</small></span>`; };
+  $('tags').innerHTML = GROUPS.map(g => { const ts = D.tags.filter(t => t.g === g), on = ts.filter(t => S.cfg.tags.includes(t.k)).length, op = openGroups().includes(g);
+    return `<div class="grp"><button class="gh" data-g="${esc(g)}" aria-expanded="${op}">${esc(g)}<small${on ? ' class="on"' : ''}>${on ? `已選 ${on}／${ts.length}` : `${ts.length} 個主題`}</small><i aria-hidden="true">${op ? '－' : '＋'}</i></button>${op ? `<div class="chips">${ts.map(chip).join('')}</div>` : ''}</div>`; }).join('');
+  $('lvs').innerHTML = LVS.map(l => `<button class="chip" data-l="${l}" aria-pressed="${S.cfg.lv.includes(l)}">N${l}</button>`).join('');
+  $('per').value = S.cfg.per; $('nw').value = S.cfg.nw; $('rate').value = S.cfg.rate; $('rateV').textContent = S.cfg.rate + '×'; $('auto').checked = S.cfg.auto; $('furi').checked = S.cfg.furi; document.body.classList.toggle('nofuri', !S.cfg.furi);
+  $('fcount').textContent = S.flags.length ? `（${S.flags.length}）` : '';
+  if (typeof setSync === 'function') setSync();
+  $('flags').innerHTML = S.flags.map((f, i) => { const w = BYID[f.w]; const s = w && w.s[f.s]; return s ? `<div class="flag"><p><span lang="ja"><b>${esc(w.w)}</b>　${esc(plain(s.e).replace(/[\[\]]/g, ''))}</span></p><button class="x" data-f="${i}" aria-label="移除">✕</button></div>` : ''; }).join('') || '<p class="note">沒有標記的題目。</p>';
+}
+$('tags').addEventListener('click', e => { const h = e.target.closest('[data-g]');
+  if (h) { const g = h.dataset.g, o = openGroups(); S.cfg.open = o.includes(g) ? o.filter(x => x !== g) : [...o, g]; putCfg(); renderHome(); return; }
+  const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t; S.cfg.open = openGroups(); S.cfg.tags = S.cfg.tags.includes(t) ? S.cfg.tags.filter(x => x !== t) : [...S.cfg.tags, t]; putCfg(); renderHome(); });
+$('lvs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const l = +b.dataset.l; const nx = S.cfg.lv.includes(l) ? S.cfg.lv.filter(x => x !== l) : [...S.cfg.lv, l]; if (!nx.length) return; S.cfg.lv = nx; putCfg(); renderHome(); });
+$('per').onchange = e => { S.cfg.per = +e.target.value; putCfg(); };
+$('nw').onchange = e => { S.cfg.nw = +e.target.value; putCfg(); renderHome(); };
+$('voice').onchange = e => { S.cfg.voice = e.target.value; putCfg(); speak('すみません、今日のおすすめはなんですか。'); };
+$('rate').oninput = e => { S.cfg.rate = +e.target.value; $('rateV').textContent = S.cfg.rate + '×'; };
+$('rate').onchange = () => putCfg();
+$('furi').onchange = e => { S.cfg.furi = e.target.checked; document.body.classList.toggle('nofuri', !S.cfg.furi); putCfg(); };
+$('auto').onchange = e => { S.cfg.auto = e.target.checked; putCfg(); };
+$('test').onclick = () => speak('すみません、今日のおすすめはなんですか。');
+$('flags').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; S.flags.splice(+b.dataset.f, 1); putCfg(); renderHome(); });
+async function copy(text, msg){ try { await navigator.clipboard.writeText(text); toast(msg); } catch (e) { $('bak').value = text; toast('無法自動複製，內容已放在備份欄'); } }
+$('copyLog').onclick = () => {
+  const L = readJ(LOGKEY).filter(x => x.start > Date.now() - KEEP).sort((a, b) => a.start - b.start);
+  copy(JSON.stringify({v:VER, exported:Date.now(), sessions:L, hist:readJ(HISTKEY), p:S.p}), `已複製 ${L.length} 次練習的紀錄`);
+};
+const backupText = () => JSON.stringify({v:1, app:'ja', p:S.p, cfg:S.cfg, flags:S.flags, hist:readJ(HISTKEY)});
+$('bkNow').onclick = () => { $('shareBk').click(); };
+$('shareBk').onclick = async () => {
+  const txt = backupText(), d = new Date(), name = `kuren-ja-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  try {
+    const f = new File([txt], name, {type:'application/json'});
+    if (navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:name}); markBackup(); toast('已備份'); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  $('bak').value = txt; copy(txt, '已複製備份內容，請貼到備忘錄或傳給自己'); markBackup();
+};
+$('copyFlags').onclick = () => copy(S.flags.map(f => { const w = BYID[f.w]; const s = w && w.s[f.s]; return s ? `${w.id}（第 ${f.s + 1} 句）｜${plain(s.e)}｜${s.z}｜${s.d.join(';')}` : ''; }).filter(Boolean).join('\n') || '（無）', '已複製標記清單');
+$('mk').onclick = () => { const t = backupText(); $('bak').value = t; copy(t, '已複製備份'); markBackup(); };
+$('rs').onclick = () => {
+  try { const j = JSON.parse($('bak').value); if (!j.p || j.app !== 'ja') throw 0; let n = 0;
+    migrate(j.p);
+    for (const id in j.p) if (BYID[id] && (!S.p[id] || (j.p[id].t||0) > (S.p[id].t||0))) { S.p[id] = j.p[id]; n++; }
+    if (j.hist) { const m = {}; for (const h of readJ(HISTKEY).concat(j.hist)) m[h.sid] = h; writeJ(HISTKEY, Object.values(m)); }
+    if (j.day && j.day.d === dstr()) S.day = {...j.day, n:Math.max(j.day.n, S.day.n)};
+    if (j.flags) S.flags = migrateFlags(j.flags); if (j.cfg) S.cfg = {...S.cfg, ...j.cfg}; putCfg(); loadVoices(); renderHome(); toast(`已還原 ${n} 個字的紀錄`);
+  } catch (e) { toast('這不是日文版的備份內容'); }
+};
+
+/* ---------- session ---------- */
+let Q = null, toastT;
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
+function show(id){ for (const s of ['home','quiz','sum']) $(s).classList.toggle('hid', s !== id); window.scrollTo(0, 0); }
+function begin(mode){
+  fixDay();
+  const per = S.cfg.per; let rev = [], nw = [];
+  if (mode === 'ahead') rev = learnedAll().sort((a, b) => S.p[a.id].d - S.p[b.id].d).slice(0, per);
+  else {
+    const due = dueList(), nl = newList();
+    const nN = Math.min(newAllow(), nl.length, Math.max(per - due.length, Math.round(per * 0.3)));
+    nw = nl.slice(0, nN); rev = due.slice(0, Math.max(0, per - nN));
+  }
+  const items = [];
+  while (rev.length || nw.length) {
+    for (let k = 0; k < 2 && rev.length; k++) items.push({id:rev.shift().id, kind:'review'});
+    if (nw.length) items.push({id:nw.shift().id, kind:'new'});
+  }
+  if (!items.length) { renderHome(); return; }
+  const sid = new Date().toISOString().replace(/\D/g, '').slice(0, 14) + Math.random().toString(36).slice(2, 5);
+  Q = {items, i:0, res:{}, retry:{}, total:items.length + items.filter(x => x.kind === 'new').length, asked:0, ok:0,
+    log:{sid, ver:VER, mode, start:Date.now(), end:Date.now(), tags:S.cfg.tags, lv:S.cfg.lv, items:[]}, hist:{sid, start:Date.now(), r:[]}};
+  show('quiz'); ask();
+}
+// planned=true：新字的第二輪，開始時就已算進總數；答錯才會讓總數增加
+function requeue(id, kind, planned){ Q.items.splice(Math.min(Q.i + 4, Q.items.length), 0, {id, kind}); if (!planned) Q.total++; }
+function ask(){
+  const it = Q.items[Q.i], w = BYID[it.id];
+  let st = S.p[w.id];
+  // 新字先建暫時的狀態，等真的作答（或按「我已經會了」）才記成已學
+  let fresh = false;
+  if (!st) { st = {s:0, i:0, e:2.5, d:Date.now(), l:0, n:0, k:Math.floor(Math.random() * w.s.length), c:0, w:0, t:0}; fresh = true; }
+  if (!Number.isInteger(st.k) || st.k < 0) st.k = 0;
+  const si = st.k % w.s.length, s = w.s[si];
+  st.k = (st.k + 1) % w.s.length;
+  const m = s.e.match(/^(.*)\[(.+?)\](.*)$/);
+  Q.cur = {it, w, st, fresh, si, s, pre:m[1], ans:m[2], post:m[3], first:null, done:false, hint:false,
+    opts:[w.w, ...s.d].map(x => ({x, r:Math.random()})).sort((a, b) => a.r - b.r).map(o => o.x)};
+  const c = Q.cur;
+  c.t0 = performance.now(); c.taps = []; c.says = 0; c.b = {s:st.s, i:st.i, e:+st.e.toFixed(2), d:st.d};
+  $('pbar').style.width = (Q.i / Q.total * 100) + '%';
+  $('qn').textContent = (Q.i + 1) + ' / ' + Q.total;
+  $('meta').innerHTML = (it.kind === 'new' ? '<span class="badge">新字</span>' : it.kind === 'review' ? '' : '<span class="badge">再練一次</span>') + w.t.map(t => `<span>${esc(TAGN[t])}</span>`).join('');
+  $('sent').innerHTML = rb(c.pre) + '<span class="blank"></span>' + rb(c.post);
+  $('zh').classList.add('hid'); $('zh').textContent = s.z;
+  $('know').classList.toggle('hid', it.kind !== 'new'); $('hintB').classList.remove('hid');
+  $('flagB').classList.add('hid'); $('next').classList.add('hid');
+  $('opts').innerHTML = c.opts.map((o, i) => `<button class="opt" data-i="${i}"><b lang="ja">${esc(yomi(o))}</b><span class="hid"></span></button>`).join('');
+}
+// 選項底下顯示漢字、詞性和中文；正確答案把這題考的意思放最前面並加粗
+function reveal(btn, word){
+  const sp = btn.querySelector('span'), w = Q.cur.w, g = GL[word] || [];
+  const one = x => esc(x.p + '　' + x.z), kj = word === g[0].r ? '' : `<i lang="ja">${esc(word)}</i>`;
+  sp.innerHTML = kj + (word === w.w && g.length > 1
+    ? `<strong>${one(w)}</strong>` + g.filter(x => x.z !== w.z).map(x => '／' + one(x)).join('')
+    : g.map(one).join('／'));
+  sp.classList.remove('hid');
+}
+// 作答前先看中文：這題不算答對（新字第一次出現本來就不計分）
+$('hintB').onclick = () => { const c = Q && Q.cur; if (!c || c.done) return; c.hint = true; $('zh').classList.remove('hid'); $('hintB').classList.add('hid'); if (c.it.kind !== 'new') toast('看了中文，這題不算答對'); };
+$('opts').addEventListener('click', e => {
+  const btn = e.target.closest('.opt'); if (!btn || !Q) return;
+  const c = Q.cur, word = c.opts[+btn.dataset.i], ok = word === c.w.w;
+  reveal(btn, word);
+  if (c.done) { speak(yomi(word)); return; }
+  c.taps.push([word, Math.round(performance.now() - c.t0)]);
+  if (c.first === null) c.first = ok;
+  if (!ok) { btn.classList.add('bad'); speak(yomi(word)); return; }
+  btn.classList.add('ok'); c.done = true;
+  document.querySelectorAll('.opt').forEach((b, i) => reveal(b, c.opts[i]));
+  $('sent').innerHTML = rb(c.pre) + `<b class="fill">${rb(c.ans)}</b>` + rb(c.post);
+  $('zh').classList.remove('hid'); $('hintB').classList.add('hid'); $('know').classList.add('hid'); $('flagB').classList.remove('hid'); $('next').classList.remove('hid');
+  speak(yomi(word));
+  if (S.cfg.auto) speak(say(c.pre + c.ans + c.post), false);
+  record(c.first && !c.hint);
+});
+function adopt(c){ if (c.fresh) { S.p[c.w.id] = c.st; c.fresh = false; S.day.n++; } }
+function record(ok){
+  const {it, w, st} = Q.cur;
+  adopt(Q.cur);
+  if (!Q.counted) { Q.counted = true; S.day.r = (S.day.r || 0) + 1; }
+  S.day.q = (S.day.q || 0) + 1; putCfg();
+  st.n++; ok ? st.c++ : st.w++;
+  const r = Q.res[w.id] || (Q.res[w.id] = {first:null, kind:it.kind === 'new' ? 'new' : 'review'});
+  if (it.kind !== 'new') { Q.asked++; if (ok) Q.ok++; if (r.first === null) r.first = ok; }
+  if (it.kind === 'new') { st.d = Date.now(); requeue(w.id, 'learn', true); }
+  else if (it.kind === 'review') { grade(st, ok); if (!ok) requeue(w.id, 'relearn'); }
+  else {
+    if (ok) { st.s = Math.max(st.s, 1); st.i = 1; st.d = today0() + DAY; }
+    else { Q.retry[w.id] = (Q.retry[w.id] || 0) + 1; st.d = Date.now(); if (Q.retry[w.id] < 3) requeue(w.id, 'relearn'); }
+  }
+  const lr = st.lr; st.lr = Date.now();
+  putWord(w.id);
+  logIt({card:w.id, si:Q.cur.si, kind:it.kind, opts:Q.cur.opts, taps:Q.cur.taps, ok, hint:Q.cur.hint, rt:Q.cur.taps[0][1], says:Q.cur.says,
+    b:Q.cur.b, a:{s:st.s, i:st.i, e:+st.e.toFixed(2), d:st.d}});
+  if (it.kind !== 'new') { Q.hist.r.push([w.id, it.kind, Q.cur.b.i, lr ? +((Date.now() - lr) / DAY).toFixed(2) : null, ok ? 1 : 0]); upsert(HISTKEY, Q.hist); }
+}
+function logIt(x){ Q.log.items.push({t:Date.now(), ...x}); Q.log.end = Date.now(); upsert(LOGKEY, Q.log, KEEP); }
+function next(){
+  if (!Q) return;
+  Q.i++;
+  if (Q.i >= Q.items.length) return finish();
+  ask();
+}
+$('next').onclick = next;
+$('say').onclick = () => { const c = Q && Q.cur; if (!c) return; if (!c.done) c.says++; c.done ? speak(say(c.pre + c.ans + c.post)) : speak([say(c.pre), say(c.post)]); };
+$('know').onclick = () => {
+  const c = Q.cur; Object.assign(c.st, {s:4, i:60, d:today0() + 60 * DAY, kn:1});
+  if (c.fresh) { S.p[c.w.id] = c.st; c.fresh = false; } else S.day.n = Math.max(0, S.day.n - 1);
+  Q.items = Q.items.filter((x, j) => j <= Q.i || x.id !== c.w.id);
+  logIt({card:c.w.id, si:c.si, ev:'know'});
+  Q.total--; Q.res[c.w.id] = {first:true, kind:'known'}; putWord(c.w.id); putCfg(); toast('好，60 天後再確認一次'); next();
+};
+$('flagB').onclick = () => { const c = Q.cur; if (!S.flags.some(f => f.w === c.w.id && f.s === c.si)) { S.flags.push({w:c.w.id, s:c.si, t:Date.now()}); putCfg(); logIt({card:c.w.id, si:c.si, ev:'flag'}); } toast('已標記這一題'); };
+$('quit').onclick = () => { if (Q && Object.keys(Q.res).length) finish(); else { Q = null; show('home'); renderHome(); } };
+function finish(){
+  const r = Q.res, ids = Object.keys(r);
+  const rev = ids.filter(id => r[id].kind === 'review'), nw = ids.filter(id => r[id].kind === 'new');
+  const miss = ids.filter(id => r[id].first === false).length;
+  $('sOk').textContent = Q.asked ? Math.round(Q.ok / Q.asked * 100) + '%' : '—';
+  $('sNew').textContent = nw.length; $('sRev').textContent = rev.length;
+  $('sumNote').textContent = `共計分 ${Q.asked} 題，答對 ${Q.ok} 題（新字第一次出現不計分）。` + (miss ? `有 ${miss} 個字答錯或看過中文，已排在下次練習。` : '');
+  $('sumList').innerHTML = ids.map(id => { const w = BYID[id], x = r[id]; const miss = x.first === false; return `<li class="${miss ? 'miss' : ''}"><b lang="ja">${esc(w.w)}${w.w === w.r ? '' : `<small>${esc(w.r)}</small>`}</b><span>${esc(w.z)}${x.kind === 'new' ? '・新' : x.kind === 'known' ? '・已會' : ''}</span></li>`; }).join('');
+  Q = null; show('sum');
+}
+$('back').onclick = () => { show('home'); renderHome(); };
+$('start').onclick = () => begin('normal');
+$('ahead').onclick = () => begin('ahead');
+$('plus').onclick = () => { S.day.x += 5; putCfg(); begin('normal'); };
+document.addEventListener('keydown', e => {
+  if (!Q || $('quiz').classList.contains('hid')) return;
+  if (/^[123]$/.test(e.key)) { const b = document.querySelectorAll('.opt')[+e.key - 1]; b && b.click(); }
+  else if (e.key === 'Enter' && Q.cur.done) next();
+  else if (e.key === ' ') { e.preventDefault(); $('say').click(); }
+});
+
+renderHome(); setSync();
+$('ver').textContent = BUILD;
+
+/* ---------- PWA：離線快取與更新提示 ---------- */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const offer = w => { const b = $('upd'); b.classList.remove('hid'); $('updGo').onclick = () => w.postMessage('skip'); };
+    if (reg.waiting) offer(reg.waiting);
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); }); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+}
+}
+</script>
+</body>
+</html>
